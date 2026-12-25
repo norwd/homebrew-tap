@@ -54,19 +54,21 @@ class Evi < Formula
     # the right place (HOMEBREW_PREFIX/share/vim/{vimrc,vimfiles}) for
     # system vimscript files. We specify the normal installation prefix
     # when calling "make install".
+    perl_interp = "=dynamic" unless OS.mac?
+    lua_prefix = formula_opt_prefix("lua")
     system "./configure", "--prefix=#{HOMEBREW_PREFIX}",
                           "--mandir=#{man}",
                           "--enable-multibyte",
                           "--with-tlib=ncurses",
                           "--enable-cscope",
                           "--enable-terminal",
-                          "--enable-perlinterp#{"=dynamic" unless OS.mac?}",
+                          "--enable-perlinterp#{perl_interp}",
                           # "--enable-python3interp=dynamic",
                           "--enable-rubyinterp=dynamic",
                           "--disable-gui",
                           "--without-x",
                           "--enable-luainterp=dynamic",
-                          "--with-lua-prefix=#{formula_opt_prefix("lua")}",
+                          "--with-lua-prefix=#{flua_prefix}",
                           "--with-compiledby=Homebrew" # Keep this last
     system "make"
     # Parallel install could miss some symlinks
@@ -77,7 +79,8 @@ class Evi < Formula
   end
 
   def caveats
-    "Additional features can be enabled by installing: #{extra_deps.map(&:name).join(", ")}"
+    deps_list = extra_deps.map(&:name).join(", ")
+    "Additional features can be enabled by installing: #{deps_list}"
   end
 
   test do
