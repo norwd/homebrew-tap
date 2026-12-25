@@ -68,7 +68,7 @@ class Evi < Formula
                           "--disable-gui",
                           "--without-x",
                           "--enable-luainterp=dynamic",
-                          "--with-lua-prefix=#{flua_prefix}",
+                          "--with-lua-prefix=#{lua_prefix}",
                           "--with-compiledby=Homebrew" # Keep this last
     system "make"
     # Parallel install could miss some symlinks
