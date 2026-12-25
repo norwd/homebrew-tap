@@ -105,4 +105,3 @@ class Evi < Formula
     assert_match "+sodium", shell_output("#{bin}/evi --version")
   end
 end
-
