@@ -79,7 +79,8 @@ class Evi < Formula
   end
 
   def caveats
-    "Additional features can be enabled by installing: #{extra_deps.map(&:name).join(", ")}"
+    deps_list = extra_deps.map(&:name).join(", ")
+    "Additional features can be enabled by installing: #{deps_list}"
   end
 
   test do
