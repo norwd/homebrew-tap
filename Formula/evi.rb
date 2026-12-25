@@ -6,7 +6,7 @@ class Evi < Formula
       revision: "2a40db6daa9a6cadb74149e67d2fb6ea0cbceab4"
   license "GPL-3.0-or-later"
   version_scheme 3
-  compatibility_version 2
+  compatibility_version 1
   head "https://codeberg.org/evi-editor/evi.git", branch: "master"
 
   livecheck do
