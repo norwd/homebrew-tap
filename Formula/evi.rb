@@ -2,17 +2,17 @@ class Evi < Formula
   desc "Vi 'workalike' with many additional features"
   homepage "https://evi-editor.codeberg.page"
   url "https://codeberg.org/evi-editor/evi.git",
-      tag:      "evi10.0-preview-0",
-      revision: "ccf19a418f2d46a8f628d25336077b4611fd58e7"
+      tag:      "evi10.0-release",
+      revision: "2a40db6daa9a6cadb74149e67d2fb6ea0cbceab4"
   license "GPL-3.0-or-later"
-  version_scheme 2
+  version_scheme 3
   compatibility_version 1
   head "https://codeberg.org/evi-editor/evi.git", branch: "master"
 
   livecheck do
-    url "https://codeberg.org/api/v1/repos/evi-editor/evi/branches/master"
+    url "https://codeberg.org/api/v1/repos/evi-editor/evi/releases/latest"
     strategy :json do |json|
-      json["commit"]["id"]
+      json["tag_name"]&.delete_prefix("evi")&.delete_suffix("-release")
     end
   end
 
