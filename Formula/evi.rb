@@ -16,10 +16,12 @@ class Evi < Formula
     end
   end
 
+  depends_on "lua" => [:build, :test]
+  # depe___nds_on "python@3.14" => [:build, :test]
+  depends_on "ruby@3.2" => [:build, :test]
   depends_on "gettext"
   depends_on "libsodium"
   depends_on "ncurses"
-  depends_on "lua" => :optional
 
   uses_from_macos "perl" => [:build, :test]
 
@@ -52,24 +54,22 @@ class Evi < Formula
     # the right place (HOMEBREW_PREFIX/share/vim/{vimrc,vimfiles}) for
     # system vimscript files. We specify the normal installation prefix
     # when calling "make install".
-    args = %W[
-      --prefix=#{HOMEBREW_PREFIX}
-      --mandir=#{man}
-      --enable-multibyte
-      --with-tlib=ncurses
-      --enable-cscope
-      --enable-terminal
-      --disable-gui
-      --without-x
-      --with-compiledby=Homebrew
-    ]
-
-    if build.with? "lua"
-      args << "--enable-luainterp=dynamic"
-      args << "--with-lua-prefix=#{formula_opt_prefix("lua")}"
-    end
-
-    system "./configure", *args
+    perl_interp = "=dynamic" unless OS.mac?
+    lua_prefix = formula_opt_prefix("lua")
+    system "./configure", "--prefix=#{HOMEBREW_PREFIX}",
+                          "--mandir=#{man}",
+                          "--enable-multibyte",
+                          "--with-tlib=ncurses",
+                          "--enable-cscope",
+                          "--enable-terminal",
+                          "--enable-perlinterp#{perl_interp}",
+                          # "--enable-python3interp=dynamic",
+                          "--enable-rubyinterp=dynamic",
+                          "--disable-gui",
+                          "--without-x",
+                          "--enable-luainterp=dynamic",
+                          "--with-lua-prefix=#{lua_prefix}",
+                          "--with-compiledby=Homebrew" # Keep this last
     system "make"
     # Parallel install could miss some symlinks
     # https://github.com/vim/vim/issues/1031 (predates forking, still applies to EVi)
@@ -84,13 +84,24 @@ class Evi < Formula
   end
 
   test do
+    (testpath/"commands.evi").write <<~TEST_EVI_RUBY
+      :ruby Vim::Buffer.current.append(0, 'hello ruby')
+      :wq
+    TEST_EVI_RUBY
+    system bin/"evi", "-T", "dumb", "-s", "commands.evi", "test-evi-ruby.txt"
+    assert_equal "hello ruby\n", File.read("test-evi-ruby.txt").chomp
+    assert_match "+ruby/dyn", shell_output("#{bin}/evi --version")
+
+    # (testpath/"commands.evi").write <<~EVI
+    #   :python3 import evi; evi.current.buffer[0] = 'hello python3'
+    #   :ruby EVi::Buffer.current.append(0, 'hello ruby')
+    #   :perl $curbuf->Append(0, "hello perl")
+    #   :lua EVi.buffer():insert("hello lua")
+    #   :wq
+    # EVI
+    # system bin/"evi", "-T", "dumb", "-s", "commands.evi", "test.txt"
+    # assert_equal "hello perl\nhello ruby\nhello python3\nhello lua", File.read("test.txt").chomp
     assert_match "+gettext", shell_output("#{bin}/evi --version")
     assert_match "+sodium", shell_output("#{bin}/evi --version")
-
-    if build.with? "lua"
-      assert_match "+lua", shell_output("#{bin}/evi --version")
-    else
-      assert_match "-lua", shell_output("#{bin}/evi --version")
-    end
   end
 end
